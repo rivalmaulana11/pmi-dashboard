@@ -1,0 +1,23 @@
+{
+  "name": "pmi-dashboard",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rivalmaulana11/pmi-dashboard.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/rivalmaulana11/pmi-dashboard/issues"
+  },
+  "homepage": "https://github.com/rivalmaulana11/pmi-dashboard#readme",
+  "description": "",
+  "dependencies": {
+    "openai": "^6.45.0"
+  }
+}
