@@ -1046,6 +1046,21 @@
             #chat-widget { right: 16px; }
             #backToTop { right: 16px; }
         }
+
+        /* ===== MARKDOWN CONTENT ===== */
+        .md-content strong { font-weight: 600; }
+        .md-content em { font-style: italic; }
+        .md-content .md-ol,
+        .md-content .md-ul {
+            margin: 6px 0 6px 16px;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .md-content .md-ol { list-style: decimal; }
+        .md-content .md-ul { list-style: disc; }
+        .md-content .md-li { line-height: 1.5; }
     </style>
 </head>
 <body>
@@ -1776,19 +1791,20 @@
         });
 
         // Tambah pesan bot
-        function appendBotMsg(text, isHTML = false) {
-            const group = document.createElement('div');
-            group.className = 'msg-group';
-            const now = formatTime(new Date());
-            group.innerHTML = `
-                <div class="msg-group-avatar"><i class="bi bi-robot" style="font-size:0.75rem;"></i></div>
-                <div class="msg-bubbles">
-                    <div class="msg msg-bot">${isHTML ? text : escapeHtml(text)}</div>
-                    <div class="msg-time">${now}</div>
-                </div>`;
-            chatBody.appendChild(group);
-            chatBody.scrollTop = chatBody.scrollHeight;
-        }
+     function appendBotMsg(text, isHTML = false) {
+        const group = document.createElement('div');
+        group.className = 'msg-group';
+        const now = formatTime(new Date());
+        const content = isHTML ? text : parseMarkdown(text);
+        group.innerHTML = `
+            <div class="msg-group-avatar"><i class="bi bi-robot" style="font-size:0.75rem;"></i></div>
+            <div class="msg-bubbles">
+                <div class="msg msg-bot md-content">${content}</div>
+                <div class="msg-time">${now}</div>
+            </div>`;
+        chatBody.appendChild(group);
+        chatBody.scrollTop = chatBody.scrollHeight;
+    }
 
         // Tambah pesan user
         function appendUserMsg(text) {
@@ -1831,6 +1847,35 @@
             d.appendChild(document.createTextNode(str));
             return d.innerHTML;
         }
+
+        function parseMarkdown(text) {
+            // Escape HTML dulu untuk keamanan
+            let html = escapeHtml(text);
+
+            // Bold: **teks** → <strong>teks</strong>
+            html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+            // Italic: *teks* → <em>teks</em>
+            html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+            // Numbered list: baris yang diawali "1. " "2. " dst
+            html = html.replace(/^(\d+)\.\s+(.+)$/gm, '<li class="md-li">$2</li>');
+            html = html.replace(/(<li class="md-li">.*<\/li>(\n|$))+/g, (match) => `<ol class="md-ol">${match}</ol>`);
+
+            // Bullet list: baris yang diawali "- " atau "• "
+            html = html.replace(/^[-•]\s+(.+)$/gm, '<li class="md-li">$1</li>');
+            html = html.replace(/(<li class="md-li">.*<\/li>(\n|$))+/g, (match) => {
+                if (match.includes('<ol')) return match;
+                return `<ul class="md-ul">${match}</ul>`;
+            });
+
+            // Baris baru → <br> (yang bukan bagian dari list)
+            html = html.replace(/\n(?!<\/?(ul|ol|li))/g, '<br>');
+
+            return html;
+        }
+
+        // Kirim pesan  
 
         async function sendChatMessage() {
             const message = chatInput.value.trim();
